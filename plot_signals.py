@@ -4,6 +4,7 @@ import os
 import sys
 import numpy as np
 import matplotlib.pyplot as plt
+import config
 
 from loader import load_phyphox, resample
 from preprocess import magnitude, preprocess
@@ -23,12 +24,12 @@ def sampling_summary(t):
     return (avg_rate, largest_gap)
 
 
-def plot_recording(path, out_dir="results", fs=100, trim_s=5):
+def plot_recording(path, out_dir="results", fs=config.FS, trim_s=config.TRIM_S):
     """Plot one recording and save the figure as a PNG in out_dir.
 
     Returns: path of the saved figure
     """
-    # --- 1) Read the file and put the 3 axes on the same 100 Hz grid ---
+    # --- 1) Read the file and put the 3 axes on the same grid (fs from config) ---
     t, ax, ay, az = load_phyphox(path)
     t_u, ax_u = resample(t, ax, fs)
     _, ay_u = resample(t, ay, fs)
@@ -108,7 +109,7 @@ if __name__ == "__main__":
     t, ax, ay, az = load_phyphox(path)
     avg_rate, largest_gap = sampling_summary(t)
 
-    saved = plot_recording(path)
+    saved = plot_recording(path, fs=config.FS, trim_s=config.TRIM_S)
 
     print("===========================================\n")
     print("Average sampling rate (Hz):", round(avg_rate, 1))

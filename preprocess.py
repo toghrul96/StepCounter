@@ -1,5 +1,6 @@
 # Turns the 3 resampled axes into one clean signal for the other modules.
 import numpy as np
+import config
 
 
 def magnitude(ax, ay, az):
@@ -9,7 +10,7 @@ def magnitude(ax, ay, az):
     return np.sqrt(ax**2 + ay**2 + az**2)
 
 
-def preprocess(ax, ay, az, fs=100, trim_s=5):
+def preprocess(ax, ay, az, fs=config.FS, trim_s=config.TRIM_S):
     """Prepare the signal for cadence and step counting.
 
     Input: the 3 axes AFTER resampling (all the same length, fs samples per second).
@@ -51,14 +52,14 @@ if __name__ == "__main__":
         print("Usage: python preprocess.py <path-to-csv>")
         sys.exit(1)
 
-    # Load the file, then put all 3 axes on the same 100 Hz grid
+    # Load the file, then put all 3 axes on the same grid (FS from config)
     t, ax, ay, az = load_phyphox(sys.argv[1])
-    t_u, ax_u = resample(t, ax)
-    _, ay_u = resample(t, ay)
-    _, az_u = resample(t, az)
+    t_u, ax_u = resample(t, ax, config.FS)
+    _, ay_u = resample(t, ay, config.FS)
+    _, az_u = resample(t, az, config.FS)
 
     # Run the preprocessing and print some basic information
-    s = preprocess(ax_u, ay_u, az_u)
+    s = preprocess(ax_u, ay_u, az_u, fs=config.FS, trim_s=config.TRIM_S)
     print("===========================================\n")
     print("Samples after trimming:", len(s))
     print("\n-------------------------------------------\n")

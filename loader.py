@@ -1,6 +1,7 @@
 # Reads a phyphox CSV file and returns time and the 3 acceleration axes.
 import numpy as np
 import pandas as pd
+import config
 
 
 def find_column(df, axis):
@@ -78,7 +79,7 @@ def load_phyphox(path):
     return (data["t"].to_numpy(), data["ax"].to_numpy(),
             data["ay"].to_numpy(), data["az"].to_numpy())
 
-def resample(t, x, fs=100):
+def resample(t, x, fs=config.FS):
     """Resample one signal onto an evenly spaced time grid.
 
     Phones record at slightly uneven time gaps (e.g. 0.0102 s, 0.0198 s, ...).
@@ -124,7 +125,7 @@ if __name__ == "__main__":
     print("\n-------------------------------------------\n")
     print("First row:", t[0], ax[0], ay[0], az[0])
     # Test resample on the x axis
-    t_u, ax_u = resample(t, ax)
+    t_u, ax_u = resample(t, ax, config.FS)
     print("\n-------------------------------------------\n")
     print("Samples after resampling:", len(t_u))
     print("Time step (s):", round(t_u[1] - t_u[0], 4))

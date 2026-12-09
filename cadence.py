@@ -66,3 +66,24 @@ def plot_spectrum(f, P, f_step=None, title="", path=None, fmax=6):
         fig.savefig(path, dpi=150)
         plt.close(fig)
     return fig
+
+
+# Quick test: python cadence.py data/raw/ceng1_pocket_test_01.csv
+if __name__ == "__main__":
+    import sys
+    from loader import load_phyphox, resample
+    from preprocess import preprocess
+
+    if len(sys.argv) < 2:
+        print("Usage: python cadence.py <path-to-csv>")
+        sys.exit(1)
+
+    t, ax, ay, az = load_phyphox(sys.argv[1])
+    _, ax_u = resample(t, ax)
+    _, ay_u = resample(t, ay)
+    _, az_u = resample(t, az)
+
+    s = preprocess(ax_u, ay_u, az_u)
+    f_step, spm, f, P = estimate_cadence(s)
+    print("Step frequency (Hz):", round(f_step, 2))
+    print("Cadence (steps/min):", round(spm, 1))
