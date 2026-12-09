@@ -2,3 +2,6 @@
 __pycache__/
 *.py[cod]
 *.pyc
+
+# Output / results folder
+result/
