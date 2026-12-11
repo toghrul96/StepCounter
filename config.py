@@ -8,3 +8,14 @@ HARM_MAX_F = 1.3                    # If the peak is below this, check for a har
 HARM_SEARCH = 0.2                   # Tolerance (Hz) around 2× to search for the harmonic
 HARM_RATIO = 0.5                    # If the power at 2× is more than this fraction of the peak, use 2×
 MIN_DURATION_S = 10                 # recordings shorter than this (s) are rejected
+
+# Filter and step counting
+FILTER_ORDER = 4                    # Butterworth filter order
+CUTOFF_MIN = 3.0                    # Lower limit of the cut-off frequency (Hz)
+CUTOFF_MAX = 5.0                    # Upper limit of the cut-off frequency (Hz)
+CUTOFF_FACTOR = 1.6                 # cut-off = max(3, min(5, 1.6 × f_step))
+MIN_DIST_FLOOR = 0.25               # Lower limit of the minimum time between peaks (s)
+MIN_DIST_FACTOR = 0.6               # minimum time = max(0.25, 0.6 / f_step)
+PROM_FACTOR = 0.5                   # Minimum prominence = 0.5 × std(filtered signal)
+STILL_STD = 0.3                     # If std < 0.3 m/s², the phone is still -> 0 steps
+DEFAULT_F_STEP = 1.8                # Step frequency used if no cadence is given (Hz)
