@@ -18,8 +18,8 @@ def analyze(path):
 
     t, ax, ay, az = load_phyphox(path)
     duration = t[-1] - t[0]
-    if duration < 10:
-        raise ValueError(f"Recording too short ({duration:.1f} s, need at least 10 s)")
+    if duration < C.MIN_DURATION_S:
+        raise ValueError(f"Recording too short ({duration:.1f} s, need at least {C.MIN_DURATION_S} s)")
 
     # all 3 axes onto the same 100 Hz grid
     _, ax_u = resample(t, ax, C.FS)
