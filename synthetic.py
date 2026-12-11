@@ -26,7 +26,7 @@ def save_csv(path, t, ax, ay, az):
 if __name__ == "__main__":
     f_step = 1.8
     t, ax, ay, az, n = make_synthetic(f_step=f_step)
-    out = "data/raw/synthetic_test.csv"
+    out = "data/synthetic/synthetic_test.csv"
     save_csv(out, t, ax, ay, az)
     print(f"Saved {out}: {t.size} samples")
     print(f"True steps = {n}, true cadence = {60*f_step:.0f} steps/min")
