@@ -85,5 +85,5 @@ if __name__ == "__main__":
 
     s = preprocess(ax_u, ay_u, az_u)
     f_step, spm, f, P = estimate_cadence(s)
-    print("Step frequency (Hz):", round(f_step, 2))
-    print("Cadence (steps/min):", round(spm, 1))
+    print("Step frequency (Hz):", round(float(f_step), 2))
+    print("Cadence (steps/min):", round(float(spm), 1))
