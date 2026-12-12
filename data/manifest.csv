@@ -1,0 +1,7 @@
+file,member,phone,position,activity,true_steps
+ceng1_bag_walk_01.csv,CENG-1,Xiaomi Redmi Note 13 Pro,bag,walk,100
+ceng1_hand_walk_01.csv,CENG-1,Xiaomi Redmi Note 13 Pro,hand,walk,100
+ceng1_pocket_walk_01.csv,CENG-1,Xiaomi Redmi Note 13 Pro,pocket,walk,100
+ceng1_pocket_run_01.csv,CENG-1,Xiaomi Redmi Note 13 Pro,pocket,run,100
+ceng1_pocket_still_01.csv,CENG-1,Xiaomi Redmi Note 13 Pro,pocket,still,0
+

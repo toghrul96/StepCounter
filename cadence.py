@@ -68,22 +68,29 @@ def plot_spectrum(f, P, f_step=None, title="", path=None, fmax=6):
     return fig
 
 
-# Quick test: python cadence.py data/raw/ceng1_pocket_test_01.csv
+# Quick test: python cadence.py data/raw/ceng1_pocket_walk_01.csv
+#         or: python cadence.py walk   (every file with "walk" in the name)
+#         or: python cadence.py all    (every CSV in data/raw)
 if __name__ == "__main__":
+    import os
     import sys
     from loader import load_phyphox, resample
     from preprocess import preprocess
+    from recordings import recordings
 
     if len(sys.argv) < 2:
-        print("Usage: python cadence.py <path-to-csv>")
+        print("Usage: python cadence.py <path-to-csv | all | keywords>")
         sys.exit(1)
 
-    t, ax, ay, az = load_phyphox(sys.argv[1])
-    _, ax_u = resample(t, ax)
-    _, ay_u = resample(t, ay)
-    _, az_u = resample(t, az)
+    for path in recordings(sys.argv[1:]):
+        print("File:", os.path.basename(path))
+        t, ax, ay, az = load_phyphox(path)
+        _, ax_u = resample(t, ax)
+        _, ay_u = resample(t, ay)
+        _, az_u = resample(t, az)
 
-    s = preprocess(ax_u, ay_u, az_u)
-    f_step, spm, f, P = estimate_cadence(s)
-    print("Step frequency (Hz):", round(float(f_step), 2))
-    print("Cadence (steps/min):", round(float(spm), 1))
+        s = preprocess(ax_u, ay_u, az_u)
+        f_step, spm, f, P = estimate_cadence(s)
+        print("Step frequency (Hz):", round(float(f_step), 2))
+        print("Cadence (steps/min):", round(float(spm), 1))
+        print()

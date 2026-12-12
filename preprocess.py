@@ -42,28 +42,35 @@ def preprocess(ax, ay, az, fs=config.FS, trim_s=config.TRIM_S):
     return s
 
 
-# Quick test: python preprocess.py data/raw/ceng1_pocket_test_01.csv
+# Quick test: python preprocess.py data/raw/ceng1_pocket_walk_01.csv
+#         or: python preprocess.py walk   (every file with "walk" in the name)
+#         or: python preprocess.py all    (every CSV in data/raw)
 if __name__ == "__main__":
+    import os
     import sys
     from loader import load_phyphox, resample
+    from recordings import recordings
 
-    # Check that the user provided a path to a CSV file
+    # Check that the user provided a path to a CSV file, or keywords
     if len(sys.argv) < 2:
-        print("Usage: python preprocess.py <path-to-csv>")
+        print("Usage: python preprocess.py <path-to-csv | all | keywords>")
         sys.exit(1)
 
-    # Load the file, then put all 3 axes on the same grid (FS from config)
-    t, ax, ay, az = load_phyphox(sys.argv[1])
-    t_u, ax_u = resample(t, ax, config.FS)
-    _, ay_u = resample(t, ay, config.FS)
-    _, az_u = resample(t, az, config.FS)
+    for path in recordings(sys.argv[1:]):
+        # Load the file, then put all 3 axes on the same grid (FS from config)
+        t, ax, ay, az = load_phyphox(path)
+        t_u, ax_u = resample(t, ax, config.FS)
+        _, ay_u = resample(t, ay, config.FS)
+        _, az_u = resample(t, az, config.FS)
 
-    # Run the preprocessing and print some basic information
-    s = preprocess(ax_u, ay_u, az_u, fs=config.FS, trim_s=config.TRIM_S)
-    print("===========================================\n")
-    print("Samples after trimming:", len(s))
-    print("\n-------------------------------------------\n")
-    print("Mean (should be about 0):", round(np.mean(s), 6))
-    print("\n-------------------------------------------\n")
-    print("Min / Max: " + str(round(s.min(), 2)) + " / " + str(round(s.max(), 2)))
-    print("\n===========================================")
+        # Run the preprocessing and print some basic information
+        s = preprocess(ax_u, ay_u, az_u, fs=config.FS, trim_s=config.TRIM_S)
+        print("===========================================\n")
+        print("File:", os.path.basename(path))
+        print("\n-------------------------------------------\n")
+        print("Samples after trimming:", len(s))
+        print("\n-------------------------------------------\n")
+        print("Mean (should be about 0):", round(float(np.mean(s)), 6))
+        print("\n-------------------------------------------\n")
+        print("Min / Max: " + str(round(float(s.min()), 2)) + " / " + str(round(float(s.max()), 2)))
+        print("\n===========================================")

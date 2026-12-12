@@ -1,5 +1,5 @@
 ﻿# stepcounter.py: command-line step counter (CENG-2)
-# Usage: python stepcounter.py file.csv [--true N] [--plot]
+# Usage: python stepcounter.py <path-to-csv | all | keywords> [--true N] [--plot]
 import argparse, os, sys
 import numpy as np
 import config as C
@@ -62,27 +62,53 @@ def save_plots(r, path):
     plt.close(fig)
 
 
+# Usage: python stepcounter.py data/raw/ceng1_pocket_walk_01.csv --true 100 --plot
+#    or: python stepcounter.py walk   (every walking file, real counts from the manifest)
+#    or: python stepcounter.py all
 if __name__ == "__main__":
+    from recordings import recordings, load_manifest
+
     ap = argparse.ArgumentParser()
-    ap.add_argument("file")
-    ap.add_argument("--true", type=int, help="real step count (prints the error)")
+    ap.add_argument("files", nargs="+", help="CSV path, 'all', or keywords (walk, pocket run, ...)")
+    ap.add_argument("--true", type=int, help="real step count (one file only)")
     ap.add_argument("--plot", action="store_true", help="save graphs to results/")
     a = ap.parse_args()
-    try:
-        r = analyze(a.file)
-    except (FileNotFoundError, ValueError) as e:
-        sys.exit(f"Error: {e}")
 
-    no_walk = r['steps'] == 0
-    spec  = "-" if no_walk else f"{r['cadence_spectrum']:.1f} steps/min"
-    peaks = "-" if no_walk else f"{r['cadence_peaks']:.1f} steps/min"
+    paths = recordings(a.files)
+    if a.true is not None and len(paths) > 1:
+        sys.exit("Error: --true works with one file only. In batch mode the real counts come from the manifest.")
 
-    print(f"Steps:               {r['steps']}")
-    print(f"Cadence (spectrum):  {spec}")
-    print(f"Cadence (peaks):     {peaks}")
-    print(f"Duration:            {r['duration']:.1f} s")
-    if a.true is not None and a.true > 0:
-        print(f"Step error:          {100*(r['steps']-a.true)/a.true:+.1f} %")
-    if a.plot:
-        save_plots(r, a.file)
-        print("Plots saved to results/")
+    # Real step counts from the manifest (file name -> real steps)
+    manifest = load_manifest()
+
+    for path in paths:
+        name = os.path.basename(path)
+        print("===========================================\n")
+        print("File:", name)
+        print("\n-------------------------------------------\n")
+        try:
+            r = analyze(path)
+        except (FileNotFoundError, ValueError) as e:
+            # One bad file must not stop the others
+            print("Error:", e)
+            print("\n===========================================")
+            continue
+
+        no_walk = r['steps'] == 0
+        spec  = "-" if no_walk else f"{r['cadence_spectrum']:.1f} steps/min"
+        peaks = "-" if no_walk else f"{r['cadence_peaks']:.1f} steps/min"
+
+        print(f"Steps:               {r['steps']}")
+        print(f"Cadence (spectrum):  {spec}")
+        print(f"Cadence (peaks):     {peaks}")
+        print(f"Duration:            {r['duration']:.1f} s")
+
+        # --true wins; otherwise use the manifest
+        true_n = a.true if a.true is not None else manifest.get(name)
+        if true_n is not None and true_n > 0:
+            print(f"Real steps:          {true_n}")
+            print(f"Step error:          {100*(r['steps']-true_n)/true_n:+.1f} %")
+        if a.plot:
+            save_plots(r, path)
+            print("Plots saved to results/")
+        print("\n===========================================")

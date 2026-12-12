@@ -84,37 +84,36 @@ def plot_recording(path, out_dir="results", fs=config.FS, trim_s=config.TRIM_S):
     base = os.path.join(out_dir, name + "_signals")
     out_path = base + ".png"
 
-    # If that file already exists, try base_1.png, base_2.png, ...
-    i = 1
-    while os.path.exists(out_path):
-        out_path = f"{base}_{i}.png"
-        i += 1
-
     fig.savefig(out_path, dpi=150)
     plt.close(fig)
 
     return out_path
 
 
-# Quick test: python plot_signals.py data/raw/ceng1_pocket_test_01.csv
+# Quick test: python plot_signals.py data/raw/ceng1_pocket_walk_01.csv
+#         or: python plot_signals.py walk   (every file with "walk" in the name)
+#         or: python plot_signals.py all    (every CSV in data/raw)
 if __name__ == "__main__":
-    # Check that the user provided a path to a CSV file
+    from recordings import recordings
+
+    # Check that the user provided a path to a CSV file, or keywords
     if len(sys.argv) < 2:
-        print("Usage: python plot_signals.py <path-to-csv>")
+        print("Usage: python plot_signals.py <path-to-csv | all | keywords>")
         sys.exit(1)
 
-    path = sys.argv[1]
+    for path in recordings(sys.argv[1:]):
+        # Sampling summary
+        t, ax, ay, az = load_phyphox(path)
+        avg_rate, largest_gap = sampling_summary(t)
 
-    # Sampling summary
-    t, ax, ay, az = load_phyphox(path)
-    avg_rate, largest_gap = sampling_summary(t)
+        saved = plot_recording(path, fs=config.FS, trim_s=config.TRIM_S)
 
-    saved = plot_recording(path, fs=config.FS, trim_s=config.TRIM_S)
-
-    print("===========================================\n")
-    print("Average sampling rate (Hz):", round(avg_rate, 1))
-    print("\n-------------------------------------------\n")
-    print("Largest gap between samples (s):", round(largest_gap, 4))
-    print("\n-------------------------------------------\n")
-    print("Figure saved to:", saved)
-    print("\n===========================================")
+        print("===========================================\n")
+        print("File:", os.path.basename(path))
+        print("\n-------------------------------------------\n")
+        print("Average sampling rate (Hz):", round(float(avg_rate), 1))
+        print("\n-------------------------------------------\n")
+        print("Largest gap between samples (s):", round(float(largest_gap), 4))
+        print("\n-------------------------------------------\n")
+        print("Figure saved to:", saved)
+        print("\n===========================================")

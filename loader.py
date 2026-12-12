@@ -104,29 +104,41 @@ def resample(t, x, fs=config.FS):
     return (t_u, x_u)
 
 
-# Quick test: python loader.py data/raw/ceng1_pocket_test_01.csv
+# Quick test: python loader.py data/raw/ceng1_pocket_walk_01.csv
+#         or: python loader.py walk   (every file with "walk" in the name)
+#         or: python loader.py all    (every CSV in data/raw)
 if __name__ == "__main__":
     import sys
-    # Check that the user provided a path to a CSV file
+    from recordings import recordings
+    import os
+
+    # Check that the user provided a path to a CSV file, or keywords
     if len(sys.argv) < 2:
-        print("Usage: python loader.py <path-to-csv>")
+        print("Usage: python loader.py <path-to-csv | all | keywords>")
         sys.exit(1)
 
-    # Load the data and print some basic information
-    t, ax, ay, az = load_phyphox(sys.argv[1])
-    print("===========================================\n")
-    print("Number of samples:", len(t))
-    print("\n-------------------------------------------\n")
-    print("Duration (s):", round(t[-1] - t[0], 2))
-    print("\n-------------------------------------------\n")
-    # Average sampling rate (Hz) = number of gaps / total time spanned by the gaps
-    # With n timestamps, there are only n − 1 gaps between them
-    print("Average sampling rate (Hz):", round((len(t) - 1) / (t[-1] - t[0]), 2))
-    print("\n-------------------------------------------\n")
-    print("First row:", t[0], ax[0], ay[0], az[0])
-    # Test resample on the x axis
-    t_u, ax_u = resample(t, ax, config.FS)
-    print("\n-------------------------------------------\n")
-    print("Samples after resampling:", len(t_u))
-    print("Time step (s):", round(t_u[1] - t_u[0], 4))
-    print("\n===========================================")
+    for path in recordings(sys.argv[1:]):
+        print("===========================================\n")
+        print("File:", os.path.basename(path))
+        print("\n-------------------------------------------\n")
+        try:
+            # Load the data and print some basic information
+            t, ax, ay, az = load_phyphox(path)
+            print("Number of samples:", len(t))
+            print("\n-------------------------------------------\n")
+            print("Duration (s):", round(t[-1] - t[0], 2))
+            print("\n-------------------------------------------\n")
+            # Average sampling rate (Hz) = number of gaps / total time spanned by the gaps
+            # With n timestamps, there are only n − 1 gaps between them
+            print("Average sampling rate (Hz):", round((len(t) - 1) / (t[-1] - t[0]), 2))
+            print("\n-------------------------------------------\n")
+            print("First row:", t[0], ax[0], ay[0], az[0])
+            # Test resample on the x axis
+            t_u, ax_u = resample(t, ax, config.FS)
+            print("\n-------------------------------------------\n")
+            print("Samples after resampling:", len(t_u))
+            print("Time step (s):", round(t_u[1] - t_u[0], 4))
+        except Exception as e:
+            # One bad file must not stop the others, we want to see every failing file
+            print("ERROR:", e)
+        print("\n===========================================")
