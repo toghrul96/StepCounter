@@ -33,10 +33,17 @@ def analyze(path):
     f_step, spm, f, P = estimate_cadence(s, C.FS)              # EE-1
     n_steps, peaks, filt = count_steps(s, C.FS, f_step)        # EE-2
 
-    walk_s = len(s) / C.FS                                     # trimmed length (s)
+    # Cadence from the peaks: time from the FIRST to the LAST peak.
+    # n peaks = n-1 step periods. Does not depend on how long the person
+    # waited still inside the trimmed signal.
+    if len(peaks) >= 2:
+        span = (peaks[-1] - peaks[0]) / C.FS                   # seconds
+        cadence_peaks = 60.0 * (len(peaks) - 1) / span
+    else:
+        cadence_peaks = float("nan")                           # still recording: no cadence
     return {"steps": int(n_steps), "f_step": f_step,
             "cadence_spectrum": spm,
-            "cadence_peaks": 60.0 * n_steps / walk_s,
+            "cadence_peaks": cadence_peaks,
             "duration": duration, "signal": s, "filtered": filt,
             "peaks": peaks, "f": f, "P": P}
 
