@@ -30,3 +30,10 @@ MANIFEST_PHONE_COL = "phone"          # column: phone model used for the recordi
 MANIFEST_POSITION_COL = "position"    # column: where the phone was (hand, pocket, bag)
 MANIFEST_ACTIVITY_COL = "activity"    # column: what the person did (walk, run, stairs, still)
 MANIFEST_STEPS_COL = "true_steps"     # column: real step count counted by hand (0 for still)
+
+# Evaluation (evaluate.py, CENG-3)
+RESULTS_DIR = "results"                 # Folder for tables and figures made by evaluate.py
+WORST_K = 5                             # How many of the worst recordings get a failure figure
+CADENCE_MISMATCH = 5                    # Flag a recording if spectrum and peak cadence differ by more (steps/min)
+POSITIONS = ["hand", "pocket", "bag"]               # Column order of the summary table
+ACTIVITIES = ["walk", "run", "stairs", "still"]     # Row order of the summary table
