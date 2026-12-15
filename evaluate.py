@@ -1,11 +1,14 @@
 # evaluate.py: runs every recording in the manifest and compares it with the real count (CENG-3)
 # Usage: python evaluate.py              (all recordings in data/manifest.csv)
 #        python evaluate.py --worst 3    (failure figures for the 3 worst recordings)
+#        python evaluate.py --sweep      (parameter sweep + filter response, Experiment 3)
 # Output (all in results/):
 #   per_recording.csv  one row per recording
 #   summary.csv        position x activity table (report, Experiment 4)
 #   error_plot.png     signed step error of every recording
 #   worst/<name>.png   filtered signal + peaks + spectrum for the worst recordings
+#   parameter_sweep.csv  mean absolute step error (%), cut-off x prominence (only with --sweep)
+#   filter_response.png  filter frequency response (only with --sweep)
 import argparse, os
 import numpy as np
 import pandas as pd
@@ -161,9 +164,26 @@ def plot_failure(r, title, path):
     plt.close(fig)
 
 
+def run_sweep(df, details):
+    """Experiment 3: mean absolute step error (%) for every (cut-off, prominence) pair,
+    on all moving recordings. Also saves the filter frequency response."""
+    from steps import parameter_sweep, plot_filter_response
+    records = [(details[f]["signal"], details[f]["f_step"], n)
+               for f, n in zip(df["file"], df["true_steps"]) if f in details]
+    table = parameter_sweep(records)              # {(cut-off, prominence): error %}
+    sweep = pd.Series(table).unstack()            # rows: cut-off, columns: prominence
+    sweep.index.name = "cut-off (Hz)"
+    sweep.columns.name = "prominence factor"
+    sweep.round(2).to_csv(os.path.join(C.RESULTS_DIR, "parameter_sweep.csv"))
+    plot_filter_response(path=os.path.join(C.RESULTS_DIR, "filter_response.png"))
+    print("\nParameter sweep: mean absolute step error (%)\n")
+    print(sweep.round(2).to_string())
+
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--worst", type=int, default=C.WORST_K, help="number of worst recordings to plot")
+    ap.add_argument("--sweep", action="store_true", help="also run the parameter sweep (Experiment 3)")
     a = ap.parse_args()
 
     os.makedirs(os.path.join(C.RESULTS_DIR, "worst"), exist_ok=True)
@@ -189,4 +209,6 @@ if __name__ == "__main__":
     print(summary.to_string())
     print("\nWorst recordings:", ", ".join(worst["file"]))
     check_goals(df)
+    if a.sweep:
+        run_sweep(df, details)
     print(f"\nTables and figures saved to {C.RESULTS_DIR}/")
