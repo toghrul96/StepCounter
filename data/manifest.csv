@@ -4,6 +4,7 @@ ceng1_hand_walk_01.csv,CENG-1,Xiaomi Redmi Note 13 Pro,hand,walk,100
 ceng1_pocket_walk_01.csv,CENG-1,Xiaomi Redmi Note 13 Pro,pocket,walk,100
 ceng1_pocket_run_01.csv,CENG-1,Xiaomi Redmi Note 13 Pro,pocket,run,100
 ceng1_pocket_still_01.csv,CENG-1,Xiaomi Redmi Note 13 Pro,pocket,still,0
+ceng1_pocket_stairs_01.csv,CENG-1,Xiaomi Redmi Note 13 Pro,pocket,stairs,30
 ee2_bag_walk_01.csv,EE-2,iPhone 11,bag,walk,100
 ee2_hand_walk_01.csv,EE-2,iPhone 11,hand,walk,100
 ee2_pocket_walk_01.csv,EE-2,iPhone 11,pocket,walk,100
