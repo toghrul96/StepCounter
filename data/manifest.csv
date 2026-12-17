@@ -17,3 +17,9 @@ ee1_pocket_walk_01.csv,EE-1,iPhone 15 Pro,pocket,walk,100
 ee1_pocket_run_01.csv,EE-1,iPhone 15 Pro,pocket,run,100
 ee1_pocket_still_01.csv,EE-1,iPhone 15 Pro,pocket,still,0
 ee1_pocket_stairs_01.csv,EE-1,iPhone 15 Pro,pocket,stairs,30
+ceng2_hand_walk_01.csv,CENG-2,POCO X7 Pro,hand,walk,100
+ceng2_pocket_walk_01.csv,CENG-2,POCO X7 Pro,pocket,walk,100
+ceng2_bag_walk_01.csv,CENG-2,POCO X7 Pro,bag,walk,100
+ceng2_pocket_run_01.csv,CENG-2,POCO X7 Pro,pocket,run,100
+ceng2_pocket_stairs_01.csv,CENG-2,POCO X7 Pro,pocket,stairs,60
+ceng2_pocket_still_01.csv,CENG-2,POCO X7 Pro,pocket,still,0
