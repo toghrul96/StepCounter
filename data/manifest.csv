@@ -23,3 +23,7 @@ ceng2_bag_walk_01.csv,CENG-2,POCO X7 Pro,bag,walk,100
 ceng2_pocket_run_01.csv,CENG-2,POCO X7 Pro,pocket,run,100
 ceng2_pocket_stairs_01.csv,CENG-2,POCO X7 Pro,pocket,stairs,60
 ceng2_pocket_still_01.csv,CENG-2,POCO X7 Pro,pocket,still,0
+ceng3_hand_walk_01.csv,CENG-3,iPhone 17 Pro Max,hand,walk,100
+ceng3_pocket_walk_01.csv,CENG-3,iPhone 17 Pro Max,pocket,walk,100
+ceng3_bag_walk_03.csv,CENG-3,iPhone 17 Pro Max,bag,walk,100
+ceng3_pocket_still_01.csv,CENG-3,iPhone 17 Pro Max,pocket,still,0
